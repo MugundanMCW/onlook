@@ -19,9 +19,17 @@ concurrency:
 
 jobs:
   windows:
-    name: Windows runtime
-    runs-on: windows-latest
+    name: Windows runtime (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            arch: x64
+          - os: windows-11-arm
+            arch: arm64
     permissions:
       contents: read
     steps:
@@ -38,16 +46,17 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Real Windows runtime checks
         run: bun run test:windows
+      # scripts/cut-windows.ts only packages Windows x64 installers, so packaging stays x64-only.
       - name: Package unsigned Windows installer
-        if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.package) }}
+        if: ${{ matrix.arch == 'x64' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.package)) }}
         env:
           ONLOOK_WINDOWS_ALLOW_UNSIGNED: '1'
           STUDIO_CLOUD_BUILD: '0'
         run: bun run build:windows
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.package) }}
+        if: ${{ matrix.arch == 'x64' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.package)) }}
         with:
-          name: windows-unsigned-review
+          name: windows-unsigned-review-${{ matrix.arch }}
           path: |
             release/*.exe
             release/*.exe.blockmap
