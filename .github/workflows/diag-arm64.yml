@@ -17,7 +17,7 @@ jobs:
       - name: Drop the Azure module tree from the machine PSModulePath
         shell: pwsh
         run: |
-          $kept = [Environment]::GetEnvironmentVariable('PSModulePath','Machine') -split ';' | Where-Object { $_ -and $_ -notlike 'C:\Modules*' }
+          $kept = [Environment]::GetEnvironmentVariable('PSModulePath','Machine') -split ';' | Where-Object { $_ -and $_ -notlike '*Modules\az_*' }
           [Environment]::SetEnvironmentVariable('PSModulePath', ($kept -join ';'), 'Machine')
           [Environment]::GetEnvironmentVariable('PSModulePath','Machine') -split ';' | ForEach-Object { $_ }
       - name: Probe after trimming
