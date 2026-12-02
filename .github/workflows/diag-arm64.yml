@@ -14,6 +14,18 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      - name: Probe
+      - name: Defender state
+        shell: pwsh
+        run: |
+          Get-MpComputerStatus | Select-Object AMServiceEnabled,RealTimeProtectionEnabled,AntivirusEnabled | Format-List
+      - name: Probe with Defender on
+        shell: bash
+        run: node .github/diag/launch.cjs
+      - name: Turn off Defender real-time scanning
+        shell: pwsh
+        run: |
+          Set-MpPreference -DisableRealtimeMonitoring $true
+          Get-MpComputerStatus | Select-Object RealTimeProtectionEnabled | Format-List
+      - name: Probe with Defender off
         shell: bash
         run: node .github/diag/launch.cjs
