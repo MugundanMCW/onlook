@@ -14,12 +14,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      - name: Drop the Azure module tree from the machine PSModulePath
-        shell: pwsh
-        run: |
-          $kept = [Environment]::GetEnvironmentVariable('PSModulePath','Machine') -split ';' | Where-Object { $_ -and $_ -notlike '*Modules\az_*' }
-          [Environment]::SetEnvironmentVariable('PSModulePath', ($kept -join ';'), 'Machine')
-          [Environment]::GetEnvironmentVariable('PSModulePath','Machine') -split ';' | ForEach-Object { $_ }
-      - name: Probe after trimming
+      - name: Probe
         shell: bash
         run: node .github/diag/launch.cjs
