@@ -69,7 +69,7 @@ describe('classifySessionError', () => {
 function healthyCodexRoot(): string {
   const root = mkdtempSync(join(tmpdir(), 'studio-codex-probe-'));
   for (const name of ['codex', 'codex-code-mode-host']) {
-    const path = join(root, name);
+    const path = join(root, process.platform === 'win32' ? name + '.exe' : name);
     writeFileSync(path, '#!/bin/sh\n');
     chmodSync(path, 0o755);
   }
@@ -106,7 +106,7 @@ describe('probeCodexInstall', () => {
 
   it('refuses an install missing the sibling that fails silently', () => {
     const root = mkdtempSync(join(tmpdir(), 'studio-codex-probe-'));
-    const bin = join(root, 'codex');
+    const bin = join(root, process.platform === 'win32' ? 'codex.exe' : 'codex');
     writeFileSync(bin, '#!/bin/sh\n');
     chmodSync(bin, 0o755);
 

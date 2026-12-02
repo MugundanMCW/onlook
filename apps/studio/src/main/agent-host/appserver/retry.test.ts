@@ -23,7 +23,7 @@ beforeAll(() => {
   codexRoot = join(scratch, 'codex');
   mkdirSync(codexRoot);
   for (const name of ['codex', 'codex-code-mode-host']) {
-    writeFileSync(join(codexRoot, name), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    writeFileSync(join(codexRoot, process.platform === 'win32' ? name + '.exe' : name), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
   }
 });
 

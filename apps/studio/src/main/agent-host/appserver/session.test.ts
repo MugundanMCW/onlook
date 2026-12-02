@@ -75,7 +75,7 @@ beforeAll(() => {
   codexRoot = join(scratch, 'codex');
   mkdirSync(codexRoot, { recursive: true });
   for (const name of ['codex', 'codex-code-mode-host']) {
-    const path = join(codexRoot, name);
+    const path = join(codexRoot, process.platform === 'win32' ? name + '.exe' : name);
     writeFileSync(path, '#!/bin/sh\nexit 1\n');
     chmodSync(path, 0o755);
   }
@@ -603,7 +603,7 @@ describe('a runtime upgrade during project startup', () => {
     expect(wire.sent).toHaveLength(0);
     expect(ofType(emitted, 'session.error')).toHaveLength(0);
     for (const name of ['codex', 'codex-code-mode-host']) {
-      const path = join(root, name);
+      const path = join(root, process.platform === 'win32' ? name + '.exe' : name);
       writeFileSync(path, '#!/bin/sh\nexit 1\n');
       chmodSync(path, 0o755);
     }
