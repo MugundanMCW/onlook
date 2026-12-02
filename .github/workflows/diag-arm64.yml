@@ -6,7 +6,7 @@ permissions: {}
 jobs:
   diag:
     runs-on: windows-11-arm
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -14,14 +14,22 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      - name: Runner facts
+      - name: Machine PSModulePath
         shell: pwsh
         run: |
-          [Environment]::OSVersion.VersionString
-          $env:PROCESSOR_ARCHITECTURE
-          $PSVersionTable.PSVersion
-          Get-ChildItem C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe | Format-List Name,Length,LastWriteTime
-          (Get-AuthenticodeSignature C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe).Status
-      - name: Run the product launch variants
+          ([Environment]::GetEnvironmentVariable('PSModulePath','Machine') -split ';') | ForEach-Object { $_ }
+          "cache files:"
+          Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Windows\PowerShell" -ErrorAction SilentlyContinue | Format-Table Name,Length,LastWriteTime
+      - name: Probe before warm-up
+        shell: bash
+        run: node .github/diag/launch.cjs
+      - name: Warm the Windows PowerShell module cache
+        shell: pwsh
+        run: |
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-Module -ListAvailable | Out-Null; 'warmed'"
+          "warm-up took $($sw.Elapsed.TotalSeconds)s"
+          Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Windows\PowerShell" -ErrorAction SilentlyContinue | Format-Table Name,Length,LastWriteTime
+      - name: Probe after warm-up
         shell: bash
         run: node .github/diag/launch.cjs
