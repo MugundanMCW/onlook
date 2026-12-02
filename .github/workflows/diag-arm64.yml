@@ -1,0 +1,27 @@
+name: diag-arm64
+on:
+  push:
+    branches: [diag-arm64]
+permissions: {}
+jobs:
+  diag:
+    runs-on: windows-11-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Runner facts
+        shell: pwsh
+        run: |
+          [Environment]::OSVersion.VersionString
+          $env:PROCESSOR_ARCHITECTURE
+          $PSVersionTable.PSVersion
+          Get-ChildItem C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe | Format-List Name,Length,LastWriteTime
+          (Get-AuthenticodeSignature C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe).Status
+      - name: Run the product launch variants
+        shell: bash
+        run: node .github/diag/launch.cjs
