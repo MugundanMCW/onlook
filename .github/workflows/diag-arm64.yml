@@ -14,22 +14,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      - name: Machine PSModulePath
+      - name: Drop the Azure module tree from the machine PSModulePath
         shell: pwsh
         run: |
-          ([Environment]::GetEnvironmentVariable('PSModulePath','Machine') -split ';') | ForEach-Object { $_ }
-          "cache files:"
-          Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Windows\PowerShell" -ErrorAction SilentlyContinue | Format-Table Name,Length,LastWriteTime
-      - name: Probe before warm-up
-        shell: bash
-        run: node .github/diag/launch.cjs
-      - name: Warm the Windows PowerShell module cache
-        shell: pwsh
-        run: |
-          $sw = [Diagnostics.Stopwatch]::StartNew()
-          & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-Module -ListAvailable | Out-Null; 'warmed'"
-          "warm-up took $($sw.Elapsed.TotalSeconds)s"
-          Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Windows\PowerShell" -ErrorAction SilentlyContinue | Format-Table Name,Length,LastWriteTime
-      - name: Probe after warm-up
+          $kept = [Environment]::GetEnvironmentVariable('PSModulePath','Machine') -split ';' | Where-Object { $_ -and $_ -notlike 'C:\Modules*' }
+          [Environment]::SetEnvironmentVariable('PSModulePath', ($kept -join ';'), 'Machine')
+          [Environment]::GetEnvironmentVariable('PSModulePath','Machine') -split ';' | ForEach-Object { $_ }
+      - name: Probe after trimming
         shell: bash
         run: node .github/diag/launch.cjs
